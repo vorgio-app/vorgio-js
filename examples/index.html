@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vorgio.js — local smoke test</title>
+    <style>
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        max-width: 640px;
+        margin: 48px auto;
+        padding: 0 24px;
+        color: #1f2937;
+      }
+      h1 { font-size: 22px; margin-bottom: 8px; }
+      p  { color: #4b5563; }
+      label { display: block; font-size: 12px; font-weight: 600; margin: 16px 0 4px; }
+      input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font: 13px/1.4 ui-monospace, Menlo, monospace; }
+      button.start { margin-top: 12px; padding: 8px 14px; border: 0; background: #2563eb; color: #fff; border-radius: 6px; font-size: 14px; cursor: pointer; }
+      #log { font: 12px/1.5 ui-monospace, Menlo, monospace; background: #f9fafb; padding: 12px; border-radius: 6px; margin-top: 16px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>Vorgio.js smoke test</h1>
+    <p>Mint a checkout intent with <code>curl</code> (see README), paste the <code>client_secret</code> below, then click <strong>Mount widget</strong>.</p>
+
+    <label for="secret">client_secret</label>
+    <input id="secret" placeholder="cs_…_secret_…" autocomplete="off" />
+
+    <label for="base">baseUrl</label>
+    <input id="base" value="http://localhost:8000" />
+
+    <label for="locale">locale</label>
+    <input id="locale" value="en" />
+
+    <button class="start" id="mount">Mount widget</button>
+
+    <div id="vorgio-checkout" style="margin-top: 24px"></div>
+    <pre id="log"></pre>
+
+    <!-- Loads the local dev build. Run `npm run dev` and open http://localhost:5173/examples/index.html. -->
+    <script type="module">
+      import { checkouts } from '/src/index.ts';
+      const log = (msg) => {
+        const el = document.getElementById('log');
+        el.textContent += `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+      };
+      document.getElementById('mount').addEventListener('click', () => {
+        document.getElementById('vorgio-checkout').innerHTML = '';
+        const secret = document.getElementById('secret').value.trim();
+        const baseUrl = document.getElementById('base').value.trim();
+        const locale = document.getElementById('locale').value.trim() || 'en';
+        try {
+          checkouts.create({
+            clientSecret: secret,
+            container: '#vorgio-checkout',
+            baseUrl,
+            locale,
+            onConfirmed: (p) => log(`onConfirmed: ${JSON.stringify(p)}`),
+            onError: (e) => log(`onError: ${JSON.stringify(e)}`),
+          });
+          log('widget mounted');
+        } catch (err) {
+          log(`mount failed: ${err.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>

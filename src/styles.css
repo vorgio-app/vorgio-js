@@ -1,0 +1,98 @@
+.vorgio-checkout {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color: #1f2937;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  max-width: 480px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.vorgio-checkout * {
+  box-sizing: border-box;
+}
+
+.vorgio-checkout__button {
+  appearance: none;
+  border: 0;
+  background: #111827;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 120ms ease;
+}
+
+.vorgio-checkout__button:hover:not(:disabled) {
+  background: #1f2937;
+}
+
+.vorgio-checkout__button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.vorgio-checkout__spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #ffffff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: vorgio-spin 0.7s linear infinite;
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+
+@keyframes vorgio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vorgio-checkout__success,
+.vorgio-checkout__error {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.vorgio-checkout__success-icon,
+.vorgio-checkout__error-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.vorgio-checkout__success-icon {
+  background: #10b981;
+}
+
+.vorgio-checkout__error-icon {
+  background: #ef4444;
+}
+
+.vorgio-checkout__title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.vorgio-checkout__body {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 0;
+  line-height: 1.5;
+}
