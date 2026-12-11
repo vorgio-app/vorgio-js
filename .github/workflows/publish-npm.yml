@@ -1,8 +1,11 @@
 name: Publish to npm
 
-# Manual trigger only. Set the `NPM_TOKEN` repo secret (an Automation token
-# with publish rights to `@vorgio-app`) before running. Provenance requires
-# the workflow to run on `main` and the workflow to be allowed.
+# Manual trigger only. Set the `NPM_TOKEN` repo secret before running: a
+# granular access token (npm no longer issues classic Automation tokens) with
+# read-write access to the `@vorgio-app` scope and "bypass 2FA" enabled.
+# Provenance requires the workflow to run on `main` and the workflow to be
+# allowed. When `tag` is given, the run refuses to publish unless the tag
+# (without its leading `v`) equals the version in the tag's package.json.
 on:
   workflow_dispatch:
     inputs:
@@ -22,6 +25,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+
+      # Publishing cannot be undone: refuse a tag whose version differs from
+      # the package.json checked out at that tag. Skipped for an empty tag.
+      - name: Check tag matches package.json
+        if: inputs.tag != ''
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          v="$(jq -r .version package.json)"; test "${TAG#v}" = "$v" || { echo "::error::tag $TAG does not match package.json $v"; exit 1; }
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
