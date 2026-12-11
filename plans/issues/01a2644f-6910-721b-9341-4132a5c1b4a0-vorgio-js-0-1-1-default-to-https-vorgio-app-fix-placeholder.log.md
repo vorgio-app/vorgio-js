@@ -213,3 +213,92 @@ Goal: every item of the step met (package.json/package-lock.json 0.1.1, homepage
 ## Step 2 — approved (2026-12-11)
 
 snagio: ticked
+commit: 6f2f993
+
+## Browser test (2026-12-11)
+
+- **Result:** SKIPPED — SDK library, no browser surface declared in the conventions; both changes covered by Vitest (user's decision)
+
+## Triage (2026-12-11)
+
+| # | item | from | disposition | why |
+|---|---|---|---|---|
+| 1 | debt · `src/index.ts`, `tests/http.spec.ts`, `tests/secret.spec.ts` — Prettier check fails (pre-existing) | Step 1 — reviewed | fix | `npm run format` only, no behaviour · S |
+| 2 | design · `src/i18n.ts:9,27,46` — `errorRetry` is defined but never rendered; the error card has no retry control, so the hint would promise something the widget cannot do | Step 1 — reviewed | fix | default: remove the dead key (a retry button would be a new feature) · S |
+
+Already done / elsewhere: none (the carry-forward log was empty; both items come from the review notes)
+Planning signal: none
+
+## Decision (2026-12-11)
+
+**Triage answered.** User chose "as classified": both items fixed in Step 3; nothing filed.
+
+## Step 3 — started (2026-12-11)
+
+base_sha: 6f2f993938e3020d78610af82960a82fcdb7dc58
+mode: fresh
+dirty: plans/issues/01a2644f-6910-721b-9341-4132a5c1b4a0-vorgio-js-0-1-1-default-to-https-vorgio-app-fix-placeholder.log.md
+dirty: plans/issues/01a2644f-6910-721b-9341-4132a5c1b4a0-vorgio-js-0-1-1-default-to-https-vorgio-app-fix-placeholder.md
+
+## Step 3 — implemented (2026-12-11)
+
+base_sha: 6f2f993
+
+### Changed
+- `src/index.ts` — Prettier reformat (type re-export joined onto one line); no behaviour change
+- `tests/http.spec.ts` — Prettier reformat (long `mockFetch(...)` call wrapped); no behaviour change
+- `tests/secret.spec.ts` — Prettier reformat (`expect(() => ...)` rewrapped); no behaviour change
+- `src/i18n.ts` — removed the unused `errorRetry` key from the `Strings` interface and from the `de` and `en` tables (the error card has no retry control; triage #2)
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none
+
+### Verification
+```
+npx prettier --check src tests → All matched files use Prettier code style!
+! grep -rn "errorRetry" src tests → no matches (exit 0)
+npx vitest run tests/widget.spec.ts tests/http.spec.ts tests/secret.spec.ts → Test Files  3 passed (3) · Tests  25 passed (25)
+npm run typecheck → tsc --noEmit, exit 0, no output
+npm run lint → eslint src tests, exit 0, no output
+```
+Static analysis: `npm run typecheck` (whole project) → exit 0, no output from `tsc`.
+tree: 0ac2cbbd6582d6be920cafa2ae7afef0604a3611
+
+### Self-critique
+- "Review hardest" asks for an empty `git diff -w` on the three files. It is not empty (8+/10−), because `-w` ignores whitespace inside lines but not line breaks, and Prettier rewrapped lines. Instead I compared HEAD and the working copy with all spaces, tabs and newlines stripped and trailing commas before `)`/`}` normalised: all three files are identical. The only non-whitespace change is trailing commas (`trailingComma: all`): one removed in `src/index.ts` and one in `tests/secret.spec.ts` (both now single-line or argument-less positions), one added in `tests/http.spec.ts`.
+- Ran `prettier --write` on the three named files instead of `npm run format` (which writes all of `src tests`); same result, since `--check src tests` showed only those three files as unformatted.
+- `errorRetry` had no reader anywhere outside `src/i18n.ts` (grep over the repo without node_modules/dist/.git/plans). `Strings` is internal, so this is not a public API change and needs no CHANGELOG entry.
+
+### Pressure-test questions for the reviewer
+1. Is the reformat really token-equivalent? Check: `git diff --word-diff-regex='[^[:space:],]+' 6f2f993 -- src/index.ts tests/http.spec.ts tests/secret.spec.ts` should show no word changes.
+2. Is any `errorRetry` left (README, CHANGELOG, dist typings)? `grep -rn errorRetry . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=plans` should print nothing.
+
+## Step 3 — reviewed (2026-12-11)
+
+Verdict: approve
+
+### 🔴 Blocking
+- none
+
+### Fixed in review
+- none
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none
+
+### Checked
+Goal met (prettier clean, `errorRetry` gone from `Strings`, `de`, `en`) · Verify run by reviewer: `npx prettier --check src tests` → clean; `! grep -rn errorRetry src tests` → no matches; `npx vitest run tests/widget.spec.ts tests/http.spec.ts tests/secret.spec.ts` → 3 files, 25 tests passed; `npm run typecheck` → exit 0, no output; `npm run lint` → exit 0 · static analysis green · conventions: Non-negotiables, Framework correctness, Tests & hygiene, Static analysis — no violation (`Strings` is internal, not in the semver surface of `src/types.ts`, so no CHANGELOG entry needed) · self-critique claims confirmed (`git diff -w` non-empty only because of line rewraps; token-equivalent after stripping whitespace and commas) · scope: only the four planned files · walkthrough n/a (Walkthrough: none)
+
+### Answers to the pressure-test questions
+1. Yes. `--word-diff-regex` still shows hunks because tokens attach to brackets differently after rewrapping, so it is not a clean test; instead I compared HEAD and working copy of `src/index.ts`, `tests/http.spec.ts`, `tests/secret.spec.ts` with spaces, tabs, newlines and commas stripped (`tr -d ' \t\n,'`) — all three identical. The only non-whitespace differences are trailing commas.
+2. None left: `grep -rn errorRetry . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=plans` → no output (exit 1).
+
+## Step 3 — approved (2026-12-11)
+
+snagio: ticked

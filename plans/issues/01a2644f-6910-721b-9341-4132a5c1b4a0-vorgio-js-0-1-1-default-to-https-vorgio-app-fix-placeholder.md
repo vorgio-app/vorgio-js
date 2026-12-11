@@ -76,3 +76,14 @@ publishing (which itself is out of scope, as are dev-dependency upgrades and the
 - **Review hardest:** `npm version` must not create a git tag (`--no-git-tag-version`); the tag stays the maintainer's call. `dist/` stays uncommitted.
 - **Risks:** the jsDelivr URL form (`https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js`) only resolves once published — README should say so.
 - **Walkthrough:** none
+
+### Step 3 — Format the three unformatted files and remove the unused errorRetry string — ✅ done
+
+- **Goal:** `npx prettier --check src tests` is clean; `errorRetry` is gone from `Strings`, `de` and `en` because the error card has no retry control (triage #1, #2).
+- **Files:**
+  - `src/index.ts`, `tests/http.spec.ts`, `tests/secret.spec.ts` — `npm run format`, no behaviour change
+  - `src/i18n.ts` — drop `errorRetry` from the interface and both tables
+- **Verify:** `npx prettier --check src tests && ! grep -rn "errorRetry" src tests && npx vitest run tests/widget.spec.ts tests/http.spec.ts tests/secret.spec.ts && npm run typecheck && npm run lint` — formatting clean, key gone, tests and types green.
+- **Review hardest:** the format run must change whitespace only; `git diff -w` on the three files should be empty.
+- **Risks:** none beyond the internal `Strings` type; it is not part of the public API.
+- **Walkthrough:** none

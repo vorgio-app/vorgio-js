@@ -19,9 +19,9 @@ describe('parseClientSecret', () => {
   });
 
   it('rejects a secret missing the _secret_ separator', () => {
-    expect(() => parseClientSecret('cs_01krc70c80rqhdsehgq7b46pg0abcdefghijklmnopqrstuvwxyz0')).toThrowError(
-      /unexpected shape/,
-    );
+    expect(() =>
+      parseClientSecret('cs_01krc70c80rqhdsehgq7b46pg0abcdefghijklmnopqrstuvwxyz0'),
+    ).toThrowError(/unexpected shape/);
   });
 
   it('rejects a secret with a too-short random suffix', () => {

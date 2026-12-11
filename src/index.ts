@@ -1,11 +1,6 @@
 import { create } from './checkouts';
 
-export type {
-  CreateOptions,
-  CheckoutHandle,
-  ConfirmedPayload,
-  ProblemDetails,
-} from './types';
+export type { CreateOptions, CheckoutHandle, ConfirmedPayload, ProblemDetails } from './types';
 
 /**
  * Public surface — the only runtime export.

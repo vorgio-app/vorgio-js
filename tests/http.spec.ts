@@ -19,7 +19,10 @@ function mockFetch(body: unknown, init: ResponseInit) {
 
 describe('postJson', () => {
   it('returns the parsed body on 2xx', async () => {
-    mockFetch({ data: { id: 'abc' } }, { status: 200, headers: { 'content-type': 'application/json' } });
+    mockFetch(
+      { data: { id: 'abc' } },
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
 
     const result = await postJson<{ data: { id: string } }>('https://api.example/foo', { x: 1 });
 

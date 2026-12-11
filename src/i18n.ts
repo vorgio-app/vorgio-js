@@ -6,7 +6,6 @@ export interface Strings {
   successTitle: string;
   successBody: (email?: string) => string;
   errorTitle: string;
-  errorRetry: string;
   errors: {
     notFound: string;
     conflict: string;
@@ -24,7 +23,6 @@ const de: Strings = {
   successBody: (email) =>
     email ? `Wir haben die Rechnung an ${email} geschickt.` : 'Wir haben die Rechnung versendet.',
   errorTitle: 'Bestellung konnte nicht abgeschlossen werden',
-  errorRetry: 'Bitte versuchen Sie es erneut.',
   errors: {
     notFound: 'Diese Bestellung wurde nicht gefunden.',
     conflict: 'Diese Bestellung wurde bereits abgeschlossen.',
@@ -43,7 +41,6 @@ const en: Strings = {
   successBody: (email) =>
     email ? `We've emailed the invoice to ${email}.` : "We've sent the invoice.",
   errorTitle: "Couldn't complete the order",
-  errorRetry: 'Please try again.',
   errors: {
     notFound: 'This checkout could not be found.',
     conflict: 'This checkout has already been completed.',
