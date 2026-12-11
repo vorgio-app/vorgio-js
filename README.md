@@ -1,6 +1,8 @@
 # vorgio-js
 
-Official browser SDK for the [Vorgio](https://app.vorgio.example) invoicing API.
+Official browser SDK for the [Vorgio](https://vorgio.app) invoicing API.
+Full integration guide:
+[vorgio.app/docs/integrations/payment-provider/11-js-widget](https://vorgio.app/docs/integrations/payment-provider/11-js-widget).
 
 A tiny (~3 KB gzipped), zero-dependency widget that renders the
 **checkout-intent confirmation step** for shops that pay by invoice. The
@@ -19,15 +21,20 @@ shop page.
 npm install @vorgio-app/vorgio-js
 ```
 
-Or via `<script>` (auto-published to unpkg / jsDelivr on each release):
+Or via `<script>` from a public npm CDN, pinned to an exact version —
+either unpkg:
 
 ```html
-<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.0/dist/vorgio.js"></script>
+<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
 ```
 
-The aspirational canonical URL `https://cdn.vorgio.example/v1/vorgio.js`
-is reserved for the public Vorgio launch; until then please pin to a
-specific `unpkg`/`jsDelivr` version.
+or jsDelivr:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
+```
+
+Both URLs resolve only once that version has been published to npm.
 
 ## Quick start
 
@@ -35,7 +42,7 @@ The shop's **server** first creates a checkout intent (server-to-server,
 authenticated):
 
 ```bash
-curl -X POST https://app.vorgio.example/api/v1/checkout-intents \
+curl -X POST https://vorgio.app/api/v1/checkout-intents \
      -H 'Authorization: Bearer act_…' \
      -H 'Idempotency-Key: order-1234' \
      -H 'Content-Type: application/json' \
@@ -59,7 +66,7 @@ the widget client-side:
 
 ```html
 <div id="vorgio-checkout"></div>
-<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.0/dist/vorgio.js"></script>
+<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
 <script>
   Vorgio.checkouts.create({
     clientSecret: 'cs_01k…_secret_…',
@@ -96,7 +103,7 @@ checkouts.create({ clientSecret, container: '#vorgio-checkout', locale: 'en' });
 | `container`    | `string \| HTMLElement` (required)                           | —                               | CSS selector or element to mount into.                           |
 | `locale`       | `'de' \| 'en'`                                               | `'de'`                          | Switches widget chrome only. Email language comes from `client.language` on the server. |
 | `returnUrl`    | `string`                                                     | (server-provided)               | Redirect after success (1.5 s delay). Falls back to the intent's `return_url`. |
-| `baseUrl`      | `string`                                                     | `'https://app.vorgio.example'`  | Override for staging / self-hosted Vorgio.                       |
+| `baseUrl`      | `string`                                                     | `'https://vorgio.app'`          | Override for staging / self-hosted Vorgio.                       |
 | `onConfirmed`  | `({ invoiceId, invoiceNumber }) => void`                     | —                               | Fires after a 200 from the confirm endpoint.                     |
 | `onError`      | `(problem: ProblemDetails) => void`                          | —                               | Fires with the RFC 7807 body on any 4xx/5xx or transport failure (status `0`). |
 
@@ -110,6 +117,7 @@ The widget surfaces these server states with localised copy:
 | ------ | ----------------------------- |
 | 404    | Intent not found / wrong secret (collapsed for enumeration resistance) |
 | 409    | Intent already confirmed (race lost — do not retry)                    |
+| 409    | Problem type `…/subscription-exists`: the client already has a running subscription, so a recurring intent cannot be confirmed |
 | 410    | Intent expired (past `expires_at`)                                     |
 | 422    | Validation failed (detail passed through)                              |
 | 0      | Transport failure (synthesised by the bundle)                          |

@@ -143,3 +143,73 @@ Goal met: `DEFAULT_BASE_URL = 'https://vorgio.app'`, doc comment in `types.ts` f
 ## Step 1 — approved (2026-12-11)
 
 snagio: ticked
+commit: c80fe85
+
+## Step 2 — started (2026-12-11)
+
+base_sha: c80fe85bfea9e709a44f85a36037dc1b8f919f73
+mode: fresh
+dirty: plans/issues/01a2644f-6910-721b-9341-4132a5c1b4a0-vorgio-js-0-1-1-default-to-https-vorgio-app-fix-placeholder.log.md
+dirty: plans/issues/01a2644f-6910-721b-9341-4132a5c1b4a0-vorgio-js-0-1-1-default-to-https-vorgio-app-fix-placeholder.md
+
+## Step 2 — implemented (2026-12-11)
+
+base_sha: c80fe85bfea9e709a44f85a36037dc1b8f919f73
+
+### Changed
+- `package.json`, `package-lock.json` — version 0.1.1 via `npm version 0.1.1 --no-git-tag-version` (no tag created: `git tag` still lists only `v0.1.0`); `homepage` → `https://vorgio.app`
+- `README.md` — intro link and curl sample on `https://vorgio.app`; docs link `https://vorgio.app/docs/integrations/payment-provider/11-js-widget` under the intro; `cdn.vorgio.example` paragraph replaced by unpkg and jsDelivr script tags pinned to `@0.1.1` with the note that both resolve only once published; quick-start script tag pinned to `@0.1.1`; options table default `'https://vorgio.app'`; error table gains the 409 `…/subscription-exists` row
+- `CHANGELOG.md` — new, Keep a Changelog 1.1.0; 0.1.1 (Changed default `baseUrl`, Added subscription-exists message, Fixed placeholder URLs) and 0.1.0 (initial release, date of tag `v0.1.0`), with compare/release link refs
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none
+
+### Verification
+```
+! grep -rn "vorgio.example" . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.git --exclude-dir=plans && ! grep -n "@0\.1\.0" README.md && npm run typecheck && npm run build → exit 0 (no grep hits; vite: "✓ built in 113ms", dist/vorgio.js 8.02 kB │ gzip: 3.22 kB)
+npm run typecheck (static analysis, whole project) → tsc --noEmit, exit 0, no output
+```
+Lint/format: `npm run lint` / `npm run format` cover only `src` and `tests`; this step touches neither, so not run.
+tree: e907f4706b74cd53ce6793215c68080a38404a4a
+
+### Self-critique
+- CHANGELOG dates 0.1.1 as 2026-12-11 (today); the tag is the maintainer's call, so the date may need adjusting if the release lands later. Considered `[Unreleased]` but the plan asks for a 0.1.1 section and package.json is already 0.1.1.
+- The first CHANGELOG draft named the old placeholder host in prose and tripped the AC grep; reworded to "a placeholder host".
+- `dist/` was rebuilt by the Verify build; it is git-ignored (`git check-ignore dist`) and stays uncommitted.
+- Least sure: the docs URL `/docs/integrations/payment-provider/11-js-widget` is taken from the plan as given; not checked live.
+
+### Pressure-test questions for the reviewer
+1. Is there no `v0.1.1` tag (`git tag`) — `npm version` ran with `--no-git-tag-version`?
+2. Does the README error table row for subscription-exists match what `src/widget.ts` (`isSubscriptionExists`, suffix match) actually renders?
+3. Does the CHANGELOG reflect every public-API-visible change of Step 1 (default `baseUrl` in `src/types.ts` / `src/checkouts.ts`)?
+
+## Step 2 — reviewed (2026-12-11)
+
+Verdict: approve
+
+### 🔴 Blocking
+- none
+
+### Fixed in review
+- none
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none
+
+### Checked
+Goal: every item of the step met (package.json/package-lock.json 0.1.1, homepage `https://vorgio.app`, README intro and docs link, curl sample, options default, unpkg + jsDelivr pinned to `@0.1.1` with the "resolve only once published" note, 409 subscription-exists row, new CHANGELOG with 0.1.0 + 0.1.1) · Verify (tree MATCH): ran the grep part + `npm run typecheck` myself → exit 0, no hits; `npm run build` taken from the log `(logged, tree match)` · extra sweep `grep -rn "app\.vorgio\|0\.1\.0"` → only CHANGELOG history refs and an example in publish-npm.yml (fine) · static analysis `npm run typecheck` → green · conventions: Non-negotiables (no placeholder host left, public-API change of Step 1 recorded in CHANGELOG, no tag created, `dist/` git-ignored), Framework correctness / Tests & hygiene n/a (docs + manifest only; lint/format scope is `src`/`tests`) · self-critique: CHANGELOG date 2026-12-11 is acceptable while the tag is pending; docs URL not checked live (taken from the plan, accepted) · walkthrough n/a (`none`)
+
+### Answers to the pressure-test questions
+1. `git tag` lists only `v0.1.0`; no `v0.1.1` tag exists.
+2. Yes: `src/widget.ts:118-119` picks `e.subscriptionExists` on 409 when `isSubscriptionExists` matches `error.type.endsWith('/subscription-exists')` (`src/widget.ts:139-146`), else `e.conflict` — the README row "Problem type `…/subscription-exists`" matches that suffix rule, and the plain 409 row remains.
+3. Yes: the default `baseUrl` change (`src/checkouts.ts:6`, `src/types.ts:14`) is under Changed, the new localized message (de, en; `src/i18n.ts:31,50`) under Added. `v0.1.0` tag date is 2026-05-11, matching the 0.1.0 entry.
+
+## Step 2 — approved (2026-12-11)
+
+snagio: ticked

@@ -65,7 +65,7 @@ publishing (which itself is out of scope, as are dev-dependency upgrades and the
 | retry text "Bitte versuchen Sie es erneut." / "Please try again." | retry hint | untouched — to verify |
 | `unmount()` | clears the DOM | untouched — to verify |
 
-### Step 2 — Release 0.1.1: version, CHANGELOG and README without placeholder hosts — ⬜ todo
+### Step 2 — Release 0.1.1: version, CHANGELOG and README without placeholder hosts — ✅ done
 
 - **Goal:** `package.json` / `package-lock.json` at `0.1.1`, `homepage` `https://vorgio.app`; README: intro link and curl sample on `https://vorgio.app`, options table default `'https://vorgio.app'`, docs link `https://vorgio.app/docs/integrations/payment-provider/11-js-widget`, `cdn.vorgio.example` paragraph replaced by unpkg / jsDelivr script-tag sources pinned to `@0.1.1`, error table gains the 409 subscription-exists row; new `CHANGELOG.md` with 0.1.0 and 0.1.1.
 - **Files:**

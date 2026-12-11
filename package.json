@@ -1,9 +1,9 @@
 {
   "name": "@vorgio-app/vorgio-js",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official browser SDK for the Vorgio invoicing API. Renders the checkout-intent confirmation widget for shops that pay by invoice.",
   "license": "MIT",
-  "homepage": "https://app.vorgio.example",
+  "homepage": "https://vorgio.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vorgio-app/vorgio-js.git"
