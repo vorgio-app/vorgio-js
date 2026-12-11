@@ -11,7 +11,7 @@
   credential is the one-shot `client_secret` (`cs_{ulid}_secret_{27 chars}`), sent in
   the body of `POST {baseUrl}/api/v1/checkout-intents/{id}/confirm` and never logged,
   stored or put into a URL.
-- **Server contract.** The Vorgio app (`../vorgio`,
+- **Server contract.** The Vorgio app (`../vorgio-app`,
   `App\Http\Controllers\Api\V1\CheckoutIntentController`, `config/cors.php`) is the
   source of truth: request body, response `data.{id,status,invoice,return_url}`, RFC
   7807 errors (404, 409, 410, 422, 429). Never assume a field the server does not
@@ -92,5 +92,5 @@
 - Bump `version` in `package.json` per semver and pin the README script tags to it.
 - Add a CHANGELOG.md entry under that version (Keep a Changelog format).
 - Update README.md where the public behaviour changed; the app's docs page
-  `../vorgio/prezet/content/{en,de}/integrations/payment-provider/11-js-widget.md`
+  `../vorgio-app/prezet/content/{en,de}/integrations/payment-provider/11-js-widget.md`
   must say the same (file an issue there rather than editing the app from here).
