@@ -9,3 +9,4 @@ coverage/
 .vitest-cache/
 tests/**/*.d.ts
 vite.config.d.ts
+.claude/.work-issue-active
