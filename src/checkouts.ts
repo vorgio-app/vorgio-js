@@ -3,7 +3,7 @@ import { postJson, VorgioHttpError } from './http';
 import { Widget } from './widget';
 import type { CheckoutHandle, CreateOptions, ProblemDetails } from './types';
 
-const DEFAULT_BASE_URL = 'https://app.vorgio.example';
+const DEFAULT_BASE_URL = 'https://vorgio.app';
 
 interface ConfirmResponseData {
   data: {

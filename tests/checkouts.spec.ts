@@ -143,7 +143,12 @@ describe('Vorgio.checkouts.create', () => {
   });
 
   it('renders the expired error on 410', async () => {
-    setFetch(() => new Response(JSON.stringify({ type: 'about:blank', title: 'Gone', status: 410 }), { status: 410 }));
+    setFetch(
+      () =>
+        new Response(JSON.stringify({ type: 'about:blank', title: 'Gone', status: 410 }), {
+          status: 410,
+        }),
+    );
 
     const onError = vi.fn();
     create({
@@ -163,7 +168,10 @@ describe('Vorgio.checkouts.create', () => {
 
   it('renders the not-found error on 404', async () => {
     setFetch(
-      () => new Response(JSON.stringify({ type: 'about:blank', title: 'Not Found', status: 404 }), { status: 404 }),
+      () =>
+        new Response(JSON.stringify({ type: 'about:blank', title: 'Not Found', status: 404 }), {
+          status: 404,
+        }),
     );
 
     const onError = vi.fn();
@@ -196,14 +204,56 @@ describe('Vorgio.checkouts.create', () => {
     expect(mount.innerHTML).toBe('');
   });
 
-  it('defaults to https://app.vorgio.example when baseUrl is omitted', async () => {
-    const fetchFn = setFetch(() => new Response(JSON.stringify({ data: { id: 'i', status: 'confirmed', return_url: null, invoice: { id: 'a', number: 'b' } } }), { status: 200 }));
+  it('defaults to https://vorgio.app when baseUrl is omitted', async () => {
+    const fetchFn = setFetch(
+      () =>
+        new Response(
+          JSON.stringify({
+            data: {
+              id: 'i',
+              status: 'confirmed',
+              return_url: null,
+              invoice: { id: 'a', number: 'b' },
+            },
+          }),
+          { status: 200 },
+        ),
+    );
 
     create({ clientSecret: VALID_SECRET, container: '#mount' });
     document.querySelector<HTMLButtonElement>('button')!.click();
     await new Promise((r) => setTimeout(r, 5));
 
     const [url] = fetchFn.mock.calls[0]!;
-    expect(url).toContain('https://app.vorgio.example/api/v1/checkout-intents/');
+    expect(url).toBe(
+      'https://vorgio.app/api/v1/checkout-intents/01krc70c80rqhdsehgq7b46pg0/confirm',
+    );
+  });
+
+  it('renders the subscription-exists error and fires onError on a 409 of that type', async () => {
+    const problem = {
+      type: 'https://vorgio.app/problems/subscription-exists',
+      title: 'Subscription exists',
+      status: 409,
+      detail: 'The client already has a running subscription. Stop it before starting a new one.',
+    };
+    setFetch(() => new Response(JSON.stringify(problem), { status: 409 }));
+
+    const onError = vi.fn();
+    create({
+      clientSecret: VALID_SECRET,
+      container: '#mount',
+      baseUrl: 'http://localhost:8000',
+      locale: 'en',
+      onError,
+    });
+
+    document.querySelector<HTMLButtonElement>('button.vorgio-checkout__button')!.click();
+    await new Promise((r) => setTimeout(r, 5));
+
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining(problem));
+    expect(document.querySelector('.vorgio-checkout__body')!.textContent).toBe(
+      'You already have a running subscription. A new one can only be started once it has ended.',
+    );
   });
 });

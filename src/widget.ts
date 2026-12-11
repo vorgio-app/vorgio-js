@@ -115,7 +115,9 @@ export class Widget {
   private detailFor(error: ProblemDetails): string {
     const e = this.strings.errors;
     if (error.status === 404) return e.notFound;
-    if (error.status === 409) return e.conflict;
+    if (error.status === 409) {
+      return isSubscriptionExists(error) ? e.subscriptionExists : e.conflict;
+    }
     if (error.status === 410) return e.expired;
     if (error.status === 0) return e.network;
     if (typeof error.detail === 'string' && error.detail.length > 0) return error.detail;
@@ -131,4 +133,15 @@ export class Widget {
     document.head.appendChild(style);
     Widget.stylesInjected = true;
   }
+}
+
+/** Problem-type suffix the server sends with a 409 for a client that already has a running subscription. */
+const SUBSCRIPTION_EXISTS_SUFFIX = '/subscription-exists';
+
+/**
+ * Matches by suffix so staging / self-hosted origins (`https://<host>/problems/subscription-exists`)
+ * match as well; the server may send a non-string `type`, hence the guard.
+ */
+function isSubscriptionExists(error: ProblemDetails): boolean {
+  return typeof error.type === 'string' && error.type.endsWith(SUBSCRIPTION_EXISTS_SUFFIX);
 }

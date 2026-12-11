@@ -11,7 +11,7 @@ export interface CreateOptions {
   container: string | HTMLElement;
   locale?: 'de' | 'en';
   returnUrl?: string;
-  /** Defaults to `https://app.vorgio.example`. Override for staging / self-hosted. */
+  /** Defaults to `https://vorgio.app`. Override for staging / self-hosted. */
   baseUrl?: string;
   onConfirmed?: (payload: ConfirmedPayload) => void;
   onError?: (error: ProblemDetails) => void;
