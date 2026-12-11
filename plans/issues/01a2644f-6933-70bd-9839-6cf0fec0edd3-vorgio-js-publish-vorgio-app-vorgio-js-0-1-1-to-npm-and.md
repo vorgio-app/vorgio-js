@@ -49,7 +49,7 @@ README note that the URLs "resolve only once published".
 - **Risks:** a YAML/expression error breaks the only publish path — run `gh workflow view publish-npm.yml -R vorgio-app/vorgio-js` after the push. Creating the org and token is a maintainer action; the implementer stops and asks for it.
 - **Walkthrough:** none
 
-### Step 2 — Publish 0.1.1 to npm and verify the CDN URLs — ⬜ todo
+### Step 2 — Publish 0.1.1 to npm and verify the CDN URLs — ✅ done
 
 - **Goal:** `@vorgio-app/vorgio-js@0.1.1` is on npm with provenance, and both CDN URLs serve a bundle that defines `window.Vorgio`. The dispatch happens only after the maintainer's explicit go-ahead, asked for in this step (publishing cannot be undone).
 - **Files:** none (release action; results go to the log)

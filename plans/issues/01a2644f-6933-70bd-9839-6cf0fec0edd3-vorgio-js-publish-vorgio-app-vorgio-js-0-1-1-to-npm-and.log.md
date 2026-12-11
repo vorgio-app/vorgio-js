@@ -132,3 +132,83 @@ Goal: guard step present between checkout and Setup Node, `if: inputs.tag != ''`
 ## Step 1 — approved (2026-12-11)
 
 snagio: ticked
+commit: 8199a16
+
+## Decision (2026-12-11)
+
+**Go-ahead to publish (maintainer, 2026-12-11).** "Push and publish 0.1.1": push `main` (incl. 8199a16), check the workflow parses, dispatch `publish-npm.yml` with `tag=v0.1.1`, verify npm + unpkg + jsDelivr.
+
+## Step 2 — started (2026-12-11)
+
+base_sha: 8199a16162102be532a15e88db08a5576667fe32
+mode: fresh
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.log.md
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.md
+
+## Step 2 — implemented (2026-12-11)
+
+base_sha: 8199a16162102be532a15e88db08a5576667fe32
+
+### Changed
+- none in the repo (release action, per plan **Files: none**); only the plan marker and this log changed
+- Dispatched `gh workflow run publish-npm.yml -R vorgio-app/vorgio-js -f tag=v0.1.1` exactly once (maintainer go-ahead logged as Decision "Go-ahead to publish") → run 48841223098, https://github.com/vorgio-app/vorgio-js/actions/runs/48841223098
+- Published `@vorgio-app/vorgio-js@0.1.1` to npm with provenance (dist-tag `latest`, public, 16 files)
+
+### Fixed alongside
+- none
+
+### Carry forward
+- infra · S · `.github/workflows/publish-npm.yml:25` — run annotation: actions/checkout@v4 and actions/setup-node@v4 target the deprecated Node.js 20 runtime (forced onto Node 24); bump to the current majors — unrelated to the publish, no decision needed but outside this step's Files: none
+- (already planned) D3 trusted publishing (OIDC) now that the package exists; D4 app docs pin in the app repo
+
+### Verification
+```
+gh run watch 48841223098 -R vorgio-app/vorgio-js --exit-status → ✓ main Publish to npm · 48841223098 — all job steps ✓ (Check tag matches package.json ✓, Publish ✓); conclusion success
+run log, checkout step → ref: v0.1.1
+run log, guard step → TAG: v0.1.1 (step green)
+run log, publish → npm notice publish Signed provenance statement with source and build information from GitHub Actions
+run log, publish → + @vorgio-app/vorgio-js@0.1.1
+first Verify attempt right after publish → npm view E404 (registry lag); polled, version visible on attempt 15 (~5 min); not republished
+step Verify command → npm version 0.1.1 ok
+  200 https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js / window.Vorgio ok
+  200 https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js / window.Vorgio ok
+  exit 0
+npm view @vorgio-app/vorgio-js dist.attestations → provenance: { predicateType: 'https://slsa.dev/provenance/v1' }, url .../attestations/@vorgio-app%2fvorgio-js@0.1.1
+npm run typecheck (static analysis) → tsc --noEmit, exit 0, no output
+```
+tree: 28738ebaca8f2c9c1eb2563da9ff6ea4a4700dfb
+
+### Self-critique
+- headBranch of the run is `main` (workflow file from main @8199a16) while the checkout ref is the tag v0.1.1 — intended: guard and build run on the tag's tree, provenance is signed for the main workflow.
+- The registry 404 for ~5 min was CDN/registry propagation; the run log already showed the + line, so no second dispatch was considered.
+
+### Pressure-test questions for the reviewer
+1. Does the run log show `ref: v0.1.1` in the checkout step and a green "Check tag matches package.json" step (gh run view 48841223098 -R vorgio-app/vorgio-js --log)?
+2. Does `npm view @vorgio-app/vorgio-js dist.attestations` show SLSA provenance, and do both CDN URLs return 200 and define `window.Vorgio.checkouts.create`?
+
+## Step 2 — reviewed (2026-12-11)
+
+Verdict: approve
+
+### 🔴 Blocking
+- none
+
+### Fixed in review
+- none
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none (the implementer's infra line — `.github/workflows/publish-npm.yml:25` actions/checkout@v4 + setup-node@v4 on the deprecated Node 20 runtime — stands as logged; no later step lists that file, Step 3 owns only `README.md`)
+
+### Checked
+goal met: 0.1.1 on npm (dist-tag latest) with SLSA provenance, both CDN URLs 200 and defining `window.Vorgio.checkouts.create` · tree MATCH; re-ran only the read-only Verify parts (no dispatch, publish, push or tag): `npm view @vorgio-app/vorgio-js version` → 0.1.1, unpkg 200 + `window.Vorgio ok`, jsDelivr 200 + `window.Vorgio ok`; `gh run view 48841223098` → success, every step green · static analysis `npm run typecheck` → exit 0, no tsc output · conventions: Non-negotiables (release only after logged maintainer go-ahead; dist built by CI), Tests & hygiene (n/a, no code changed), Static analysis · diff: only plan marker + log (Files: none) · self-critique claims verified (headBranch main @8199a16 with checkout ref v0.1.1; ~5 min registry lag, single dispatch) · walkthrough n/a (none)
+
+### Answers to the pressure-test questions
+1. Yes. Run log: `Run actions/checkout@v4 … ref: v0.1.1`; `Check tag matches package.json … TAG: v0.1.1`, step conclusion success. Tag v0.1.1 (annotated, 1fa7b45) points to commit 366cf02, whose package.json has `"version": "0.1.1"`.
+2. Yes. `npm view @vorgio-app/vorgio-js dist.attestations` → `provenance.predicateType: https://slsa.dev/provenance/v1`, url `…/attestations/@vorgio-app%2fvorgio-js@0.1.1`; run log shows `npm publish --access public --provenance` and "Signed provenance statement …" then `+ @vorgio-app/vorgio-js@0.1.1`. Both CDN URLs returned 200 and the vm check printed `window.Vorgio ok` for each.
+
+## Step 2 — approved (2026-12-11)
+
+snagio: ticked
