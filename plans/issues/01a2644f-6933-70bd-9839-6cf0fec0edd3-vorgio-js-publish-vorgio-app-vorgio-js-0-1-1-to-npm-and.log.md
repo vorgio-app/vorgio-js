@@ -389,3 +389,12 @@ Goal: `NODE_AUTH_TOKEN` gone from Publish, `id-token: write` kept, header descri
 ## Step 4 — approved (2026-12-14)
 
 snagio: ticked
+commit: 7314ddb
+
+## Decision (2026-12-14)
+
+**Release 0.1.2 now (maintainer, 2026-12-14).** Reconcile as 0.1.2 (CHANGELOG, README pins), maintainer runs the full suite, then push main, tag v0.1.2, dispatch `publish-npm.yml` with `tag=v0.1.2` — the first OIDC trusted-publishing run — and verify npm + CDNs.
+
+## Full suite (2026-12-14)
+
+- **Result:** GREEN — reported by the user (`npm test && npm run build`), after the 0.1.2 reconciliation edits

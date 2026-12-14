@@ -25,13 +25,13 @@ Or via `<script>` from a public npm CDN, pinned to an exact version —
 either unpkg:
 
 ```html
-<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
+<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.2/dist/vorgio.js"></script>
 ```
 
 or jsDelivr:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.2/dist/vorgio.js"></script>
 ```
 
 ## Quick start
@@ -64,7 +64,7 @@ the widget client-side:
 
 ```html
 <div id="vorgio-checkout"></div>
-<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
+<script src="https://unpkg.com/@vorgio-app/vorgio-js@0.1.2/dist/vorgio.js"></script>
 <script>
   Vorgio.checkouts.create({
     clientSecret: 'cs_01k…_secret_…',
