@@ -398,3 +398,12 @@ commit: 7314ddb
 ## Full suite (2026-12-14)
 
 - **Result:** GREEN — reported by the user (`npm test && npm run build`), after the 0.1.2 reconciliation edits
+
+## Release 0.1.2 (2026-12-14)
+
+- Pushed main (7c82c52), tag `v0.1.2` → Release run 49294276084 green, CI run 49294271135 green (actions v7 / v3 on Node 24).
+- `gh workflow run publish-npm.yml -f tag=v0.1.2` → run 49294486112 green: checkout `ref: v0.1.2`, guard green, npm@11 installed, no token, "Signed provenance statement", `+ @vorgio-app/vorgio-js@0.1.2` — **trusted publishing (OIDC) proven**.
+- `npm view` → 0.1.2, provenance `https://slsa.dev/provenance/v1`; unpkg + jsDelivr 0.1.2 → 200, `window.Vorgio ok`; the README on unpkg no longer carries the "resolve only once" note.
+- Static analysis after reconciliation: `npm run typecheck` → exit 0, no output. Deploy tasks: `suspects` → none (library, nothing deployed).
+- Noted, not filed: CI matrix still tests Node 20 (EOL) — a support-range decision, not a defect of this issue.
+- To file in vorgio-app (`/issue`): app docs pin `11-js-widget.md` (de/en) → `@0.1.2`, drop `cdn.vorgio.example`, add jsDelivr; § 19 UStG note missing on the VAT-exempt smoke-test invoice.
