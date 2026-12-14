@@ -290,3 +290,102 @@ Goal: README note removed (diff is exactly −2 lines at old line 37), smoke tes
 ## Step 3 — approved (2026-12-14)
 
 snagio: ticked
+commit: b70f10f
+
+## Browser test (2026-12-14)
+
+- **Result:** SKIPPED — the maintainer's real-browser smoke test in Step 3 (examples/index.html against vorgio.app, test mode, success state) is the browser check of this issue's only UI criterion; the conventions declare no browser surface for this SDK
+
+## Triage (2026-12-14)
+
+| # | item | from | disposition | why |
+|---|---|---|---|---|
+| 1 | infra · `.github/workflows/publish-npm.yml` — switch to npm trusted publishing (OIDC, npm ≥ 11.5.1 in the runner, no `NODE_AUTH_TOKEN`); maintainer configures the trusted publisher on npmjs.com, then deletes `NPM_TOKEN` and revokes the npm token | Carry forward (D3) + Step 2 — implemented | fix | default: do it now — the granular token is revoked by npm in Jan 2027; publish-path change, proven only by the next release · S |
+| 2 | infra · `.github/workflows/{ci,release,publish-npm}.yml` — `actions/checkout@v4` / `actions/setup-node@v4` run on the deprecated Node 20 runtime; bump to the current majors | Step 2 — implemented | fix | same files as #1, one step · S |
+| 3 | debt · `../vorgio-app/prezet/content/{de,en}/integrations/payment-provider/11-js-widget.md:17,113,197` — pin `@0.1.1`, drop `cdn.vorgio.example`, add jsDelivr | Carry forward (D4) | file | other repo (vorgio-app) — this loop commits only to vorgio-js · S |
+| 4 | bug · `../vorgio-app/app/Support/InvoiceTemplates/InvoiceTemplateRenderer.php:1300` — VAT-exempt invoice shows "MwSt 0.00 %" but no § 19 UStG note in the smoke-test screenshot | Carry forward (smoke test) | file | other repo (vorgio-app), needs investigation there · S–M |
+
+Already done / elsewhere: none
+Planning signal: none
+
+## Decision (2026-12-14)
+
+**Triage answered.** User chose "as classified": #1 (trusted publishing) and #2 (actions bump) fixed in Step 4; #3 (app docs pin) and #4 (§ 19 note) filed as vorgio-app issues.
+
+## Step 4 — started (2026-12-14)
+
+base_sha: b70f10f15e32b733526fb7cd57cf60e0a5b41d23
+mode: fresh
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.log.md
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.md
+
+## Decision (2026-12-14)
+
+**Step 4 maintainer part done (2026-12-14).** `npm login` (web, as seebaermichi); `npm trust github @vorgio-app/vorgio-js --repo vorgio-app/vorgio-js --file publish-npm.yml --allow-publish` (npm 11.19 from Node 24.21.0, run by the maintainer with 2FA) → trust id d131ea52-ec73-4382-af72-97efa6d498e2, permissions publish + stage publish; `gh secret delete NPM_TOKEN -R vorgio-app/vorgio-js` (secret list now empty); `npm token revoke bd2bfb` ("vorgio-js GitHub publish") → "Removed 1 token". Note from the nera fleet: a new trusted publisher may lapse unless a CI publish succeeds within ~2 days — the next release (0.1.2) proves the OIDC path; recovery is re-running `npm trust`.
+
+## Step 4 — implemented (2026-12-14)
+
+base_sha: b70f10f15e32b733526fb7cd57cf60e0a5b41d23
+
+### Changed
+- `.github/workflows/publish-npm.yml` — header comment now describes trusted publishing (OIDC, Trusted Publisher fields, `id-token: write`, npm >= 11.5.1); new step "Update npm for trusted publishing" (`npm install -g npm@11 && npm --version`) after Setup Node; `NODE_AUTH_TOKEN` env removed from Publish; `id-token: write` kept; `actions/checkout@v7`, `actions/setup-node@v7`.
+- `.github/workflows/ci.yml` — `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7` (current majors per `gh api …/releases/latest`: v7.0.1, v7.2.0, v7.0.2).
+- `.github/workflows/release.yml` — `actions/checkout@v7`, `actions/setup-node@v7`, `softprops/action-gh-release@v3` (latest v3.0.6).
+- Maintainer part (Decision 2026-12-14, not code): trusted publisher created via `npm trust github` (id d131ea52-…), `NPM_TOKEN` secret deleted, npm token "vorgio-js GitHub publish" revoked.
+
+### Fixed alongside
+- none
+
+### Carry forward
+- infra · S · `.github/workflows/ci.yml:16` — CI test matrix still includes Node `'20'`, which is past EOL (April 2026); dropping it or adding `'24'` changes the supported-runtime promise (`engines`/README) — decision, outside this step's goal (action runtime, not test matrix).
+
+### Verification
+```
+! grep -rn "NODE_AUTH_TOKEN" .github/workflows && ! grep -rnE "actions/(checkout|setup-node)@v4" .github/workflows && grep -q "id-token: write" .github/workflows/publish-npm.yml && node -e '…js-yaml load of every workflow…' && ! gh secret list -R vorgio-app/vorgio-js | grep -q NPM_TOKEN → exit 0
+grep -rnE "@v[0-9]" .github/workflows → only checkout@v7, setup-node@v7, upload-artifact@v7, action-gh-release@v3 (no v4/v2 left)
+npx prettier --check .github/workflows → All matched files use Prettier code style!
+npm run -s lint → exit 0, no output
+npm run -s typecheck → exit 0, no output (static analysis)
+```
+Breaking-change check of the majors (release notes via `gh api`): setup-node v5 auto-caches when `packageManager` is set (we set `cache: npm` explicitly; inputs `node-version`, `registry-url`, `cache` all still in v7.2.0 `action.yml`, `using: node24`); setup-node v7.0.0 "Remove dummy NODE_AUTH_TOKEN export" — so `registry-url` no longer injects a placeholder token that could shadow OIDC; checkout v5–v7 and upload-artifact v5–v7 change runtime/ESM only (`name`/`path` unchanged; v7's new `archive` defaults to zipping); action-gh-release v3 is a Node 24 runtime move only, `files` unchanged.
+Publish path itself not exercisable here (never dispatch): first proven by the next release (0.1.2). Per the maintainer's note, a new trusted publisher may lapse unless a CI publish succeeds within ~2 days; recovery is re-running `npm trust`.
+tree: b26aeb5fcb6680b59e1e0d2c01350979fe78a57f
+
+### Self-critique
+- Pinned `npm@11` instead of the plan's `npm@latest`: satisfies >= 11.5.1 (latest 11.x is 11.21.3) while a future npm 12 with a different Node floor cannot break a release run unannounced. `npm --version` is printed in the log so the run shows the version actually used.
+- Kept `registry-url` on setup-node: npm's own trusted-publishing example uses it, and with setup-node v7 no dummy `NODE_AUTH_TOKEN` is exported, so the `.npmrc` `_authToken=${NODE_AUTH_TOKEN}` line resolves empty and npm uses OIDC.
+- Least sure about: that npm 11 tries OIDC before any `.npmrc` token — cannot be proven without a publish run; the run fails before upload if wrong, so no version is burned.
+- Used floating major tags (`@v7`) as before, not SHA pins — consistent with the existing style; SHA pinning would be a separate hardening decision.
+
+### Pressure-test questions for the reviewer
+1. Is `npm install -g npm@11` placed so that the `npm publish` step actually uses it (same job, after setup-node, PATH not reset by a later setup-node)?
+2. Do any inputs used in ci.yml / release.yml (`node-version`, `cache`, `registry-url`, `name`, `path`, `files`) differ in the new majors' `action.yml`?
+3. Is anything left in the repo (workflows, README, CONTRIBUTING, CLAUDE.md) that still tells a maintainer to set `NPM_TOKEN`?
+
+## Step 4 — reviewed (2026-12-14)
+
+Verdict: approve
+
+### 🔴 Blocking
+- none
+
+### Fixed in review
+- none
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none (the implementer's Node 20 CI-matrix item is already logged under Step 4 — implemented)
+
+### Checked
+Goal: `NODE_AUTH_TOKEN` gone from Publish, `id-token: write` kept, header describes trusted publishing, npm 11 installed after setup-node, all four actions on current majors (re-checked via `gh api …/releases/latest`: checkout v7.0.1, setup-node v7.2.0, upload-artifact v7.0.2, action-gh-release v3.0.6) · Verify command run myself (tree MATCH) → exit 0 (incl. `gh secret list` without NPM_TOKEN) · `npm run typecheck` → exit 0, no output · `npx prettier --check .github/workflows` → clean · conventions: Non-negotiables (Releases: nothing tagged/dispatched; no secrets), Framework correctness, Tests & hygiene — no app code touched, no Vitest spec needed · self-critique: `npm@11` vs plan's `npm@latest` acceptable (plan said "e.g.", 11.x ≥ 11.5.1 and runs on Node 22.x), `registry-url` kept is safe (setup-node v7.0.0 release notes: "Remove dummy NODE_AUTH_TOKEN export", PR #1558) · walkthrough n/a (Walkthrough: none).
+
+### Answers to the pressure-test questions
+1. Yes: `npm install -g npm@11` runs in the same job after the only `actions/setup-node@v7` step; global install goes into the toolcache Node's prefix that setup-node put on PATH, and no later step re-runs setup-node, so `npm ci` and `npm publish` use npm 11 (the step also prints `npm --version` into the run log).
+2. No input renamed: setup-node v7 `action.yml` still has `node-version`, `registry-url`, `cache` (runtime node24); upload-artifact v7 has `name`, `path` (new `archive` defaults to `true`, i.e. zipped as before); action-gh-release v3 has `files`; checkout v7 has `ref`. All `using: node24`.
+3. No: `grep -rniE "npm.?token|granular|automation token"` over the repo (excluding node_modules, plans, .git) finds nothing; `NPM_TOKEN`/`NODE_AUTH_TOKEN` appear nowhere outside plans/.
+
+## Step 4 — approved (2026-12-14)
+
+snagio: ticked

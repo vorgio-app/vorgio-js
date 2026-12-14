@@ -66,3 +66,15 @@ README note that the URLs "resolve only once published".
 - **Review hardest:** the intent was created with a **test-mode** token (the confirmed intent's `mode` is `test`), not live — a live confirm creates a real invoice.
 - **Risks:** the `client_secret` must not end up in the log or a commit; log only the intent status.
 - **Walkthrough:** none
+
+### Step 4 — Switch the publish to npm trusted publishing and bump the GitHub Actions — ✅ done
+
+- **Goal:** the next release publishes via OIDC trusted publishing instead of a stored token, and no workflow runs an action on the deprecated Node 20 runtime (triage #1, #2).
+  - `publish-npm.yml`: npm ≥ 11.5.1 in the runner (e.g. `npm install -g npm@latest` after Setup Node), no `NODE_AUTH_TOKEN` env on Publish, `id-token: write` kept, header comment describes trusted publishing instead of the token.
+  - All three workflows: `actions/checkout`, `actions/setup-node`, `actions/upload-artifact` and `softprops/action-gh-release` on their current major (look it up: `gh api repos/<owner>/<action>/releases/latest --jq .tag_name`).
+  - Maintainer (the implementer stops and asks): on npmjs.com → package `@vorgio-app/vorgio-js` → Settings → Trusted Publisher → GitHub Actions (org `vorgio-app`, repo `vorgio-js`, workflow `publish-npm.yml`); then `gh secret delete NPM_TOKEN -R vorgio-app/vorgio-js` and revoke the npm token "vorgio-js GitHub publish".
+- **Files:** `.github/workflows/publish-npm.yml`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`
+- **Verify:** `! grep -rn "NODE_AUTH_TOKEN" .github/workflows && ! grep -rnE "actions/(checkout|setup-node)@v4" .github/workflows && grep -q "id-token: write" .github/workflows/publish-npm.yml && node -e 'const y=require("js-yaml"),fs=require("fs");for(const f of fs.readdirSync(".github/workflows"))y.load(fs.readFileSync(".github/workflows/"+f,"utf8"))' && ! gh secret list -R vorgio-app/vorgio-js | grep -q NPM_TOKEN` — no token path left, actions bumped, YAML parses, secret gone. The publish path itself is first proven by the next release (noted in the report).
+- **Review hardest:** that `npm publish` in the runner really is ≥ 11.5.1 and that `setup-node`'s `registry-url` does not force a token; the release and CI workflows still run the same steps after the bump (no major-version input renamed).
+- **Risks:** a wrongly configured trusted publisher only shows at the next publish — that run fails before uploading, so the version is not burned. Never dispatch the publish workflow in this step.
+- **Walkthrough:** none

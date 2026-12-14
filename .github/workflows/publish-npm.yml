@@ -1,10 +1,10 @@
 name: Publish to npm
 
-# Manual trigger only. Set the `NPM_TOKEN` repo secret before running: a
-# granular access token (npm no longer issues classic Automation tokens) with
-# read-write access to the `@vorgio-app` scope and "bypass 2FA" enabled.
-# Provenance requires the workflow to run on `main` and the workflow to be
-# allowed. When `tag` is given, the run refuses to publish unless the tag
+# Manual trigger only. Publishes via npm trusted publishing (OIDC): no stored
+# token. The package's Trusted Publisher on npmjs.com must name GitHub Actions,
+# org `vorgio-app`, repo `vorgio-js`, workflow `publish-npm.yml`; the job needs
+# `id-token: write` and npm >= 11.5.1. Provenance requires the workflow to run
+# on `main`. When `tag` is given, the run refuses to publish unless the tag
 # (without its leading `v`) equals the version in the tag's package.json.
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
 
@@ -36,11 +36,15 @@ jobs:
           v="$(jq -r .version package.json)"; test "${TAG#v}" = "$v" || { echo "::error::tag $TAG does not match package.json $v"; exit 1; }
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
           cache: npm
+
+      # Trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10.
+      - name: Update npm for trusted publishing
+        run: npm install -g npm@11 && npm --version
 
       - name: Install dependencies
         run: npm ci
@@ -56,5 +60,3 @@ jobs:
 
       - name: Publish
         run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
