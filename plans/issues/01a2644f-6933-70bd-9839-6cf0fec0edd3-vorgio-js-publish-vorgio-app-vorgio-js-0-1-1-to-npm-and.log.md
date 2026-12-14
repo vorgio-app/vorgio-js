@@ -212,3 +212,81 @@ goal met: 0.1.1 on npm (dist-tag latest) with SLSA provenance, both CDN URLs 200
 ## Step 2 — approved (2026-12-11)
 
 snagio: ticked
+commit: b233321
+
+## Step 3 — started (2026-12-11)
+
+base_sha: b233321463122dadc782a06c7f81e1557176c7a3
+mode: fresh
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.log.md
+dirty: plans/issues/01a2644f-6933-70bd-9839-6cf0fec0edd3-vorgio-js-publish-vorgio-app-vorgio-js-0-1-1-to-npm-and.md
+
+## Decision (2026-12-14)
+
+**Smoke test result (maintainer, 2026-12-14): success state reached.** Test-mode token (Test tokens tab, preset shop-checkout; `GET /api/v1/connection` → `mode: test`), intent minted via the README-style curl against https://vorgio.app, confirmed through `examples/index.html` (`npm run dev`, baseUrl https://vorgio.app, locale en): success card "Invoice on its way", `onConfirmed: {invoiceId, invoiceNumber: "TEST-2026-12-01"}`. Invoice visible in Test mode, 1,00 €, 0 % VAT (team is VAT-exempt → `Team::effectiveTaxRate` overrides the requested 19 %, as designed); mail suppressed in test mode. Dev server stopped, test token deleted.
+
+## Carry forward (2026-12-14)
+
+- bug · S · `../vorgio-app/app/Support/InvoiceTemplates/InvoiceTemplateRenderer.php:1300` — the smoke-test invoice (team VAT-exempt, `vat_exempt` stamped by `CreateInvoice.php:66`) shows "MwSt 0.00 %" but no § 19 UStG note below the totals in the maintainer's screenshot; `totalsNotes()` should return `*No vat` — app repo, needs a check whether the template hides the notes
+
+## Step 3 — implemented (2026-12-14)
+
+base_sha: b233321463122dadc782a06c7f81e1557176c7a3
+mode: resume
+
+### Changed
+- `README.md` — removed the now-false note "Both URLs resolve only once that version has been published to npm." (was line 37, after the jsDelivr script tag); 0.1.1 is on npm and the CDN URLs resolve.
+- Smoke test (no code) — taken from the maintainer's Decision "Smoke test result" (2026-12-14): test-mode token (`GET /api/v1/connection` → `mode: test`), intent minted against https://vorgio.app, confirmed through `examples/index.html` (`npm run dev`, baseUrl https://vorgio.app) → success card "Invoice on its way"; `onConfirmed` payload `{invoiceId, invoiceNumber: "TEST-2026-12-01"}`. Note: the plan's Verify line expected an `onConfirmed` payload "with `status`" — the public `ConfirmedPayload` carries `{invoiceId, invoiceNumber}`, not a status; the success state plus the `TEST-` invoice number is the evidence of a test-mode confirm. No `client_secret`, token or personal data logged.
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none (the § 19 / "MwSt 0.00 %" observation from the smoke test is already logged as its own carry-forward on 2026-12-14)
+
+### Verification
+```
+! grep -n "resolve only once" README.md && curl -fsSI https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js >/dev/null → exit 0 (note gone, unpkg URL answers 2xx)
+npm run typecheck → tsc --noEmit, exit 0, no output
+```
+Formatter/linter: `npm run format` / `npm run lint` cover only `src tests`; README.md is outside their scope. `npx prettier --check README.md` warns, but the README at base_sha warns identically (pre-existing, not introduced by this one-line deletion) — left as is.
+Smoke test (maintainer, manual, against vorgio.app in test mode) → success state, invoice `TEST-2026-12-01` · see Decision 2026-12-14 (not re-runnable by the implementer)
+tree: f050f0308badc35b9899ba3c88dc71f6ef57826a
+
+### Self-critique
+- Considered running prettier --write on README.md; rejected — it would reformat unrelated sections pre-existing at base_sha and blow up a one-line diff.
+- Least sure about: the plan's Verify wording "`onConfirmed` payload with `status`" — it does not match the shipped `ConfirmedPayload` type; I treat the plan line as imprecise rather than the smoke as incomplete.
+- The test-mode proof rests on the maintainer's report (connection `mode: test`, `TEST-` invoice prefix, mail suppressed); the implementer cannot independently re-check the intent's `mode`.
+
+### Pressure-test questions for the reviewer
+1. Does the maintainer's Decision establish test mode beyond doubt (connection `mode: test`, `TEST-2026-12-01` prefix, "visible in Test mode") — i.e. no live invoice was created?
+2. Is any `client_secret`, token or personal data present anywhere in the log or the diff?
+3. Is the remaining README text around the CDN tags (lines ~25–36) still accurate now that the note is gone?
+
+## Step 3 — reviewed (2026-12-14)
+
+Verdict: approve
+
+### 🔴 Blocking
+- none
+
+### Fixed in review
+- none
+
+### Fixed alongside
+- none
+
+### Carry forward
+- none (the § 19 / "MwSt 0.00 %" app-side observation is already carried forward in the log on 2026-12-14)
+
+### Checked
+Goal: README note removed (diff is exactly −2 lines at old line 37), smoke test taken from the maintainer's Decision 2026-12-14 · Verify `! grep -n "resolve only once" README.md && curl -fsSI https://unpkg.com/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js` → exit 0 (run in review); jsDelivr 0.1.1 URL → HTTP/2 200 (run in review); smoke test (logged, maintainer, not re-runnable) · static analysis `npm run typecheck` → tsc exit 0, no output · conventions: Non-negotiables (no secret in log/diff, default host vorgio.app, no placeholder hosts), Tests & hygiene (docs-only, no spec needed; README outside format/lint scope, prettier warning pre-existing at base_sha) · self-critique: `ConfirmedPayload` in `src/types.ts:20` is `{invoiceId, invoiceNumber}` — no `status` field, so the plan's Verify wording was imprecise; success state is the step's goal and it is met · no other `*.md` outside plans/ still says "resolve only once" · plan file diff is only the step marker ⬜ → 🔨 · walkthrough n/a (`none`)
+
+### Answers to the pressure-test questions
+1. Yes, as far as the log can establish it: the Decision records `GET /api/v1/connection` → `mode: test` for the token used, an invoice number with the `TEST-` prefix, the invoice "visible in Test mode", and mail suppressed (test-mode behaviour). Four independent signs; a live token would not yield a `TEST-` number. The intent's own `mode` field was not read back, but the token's mode fixes it.
+2. No. Grepping the log and README for `cs_…`, `_secret_…`, `act_<chars>`, `npm_<chars>` and e-mail addresses finds nothing; the README's `act_…` is the pre-existing ellipsis placeholder. The log names no client, only amount (1,00 €) and the test invoice number.
+3. Yes. README lines 24–35 pin 0.1.1, matching `package.json` `"version": "0.1.1"`; both the unpkg and the jsDelivr URL answer 200 today, so "Or via `<script>` from a public npm CDN, pinned to an exact version" is accurate without the removed caveat. Line 67 (quick-start script tag) also pins 0.1.1.
+
+## Step 3 — approved (2026-12-14)
+
+snagio: ticked

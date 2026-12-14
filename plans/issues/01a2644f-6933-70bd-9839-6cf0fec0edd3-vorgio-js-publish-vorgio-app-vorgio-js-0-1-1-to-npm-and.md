@@ -58,7 +58,7 @@ README note that the URLs "resolve only once published".
 - **Risks:** unpkg / jsDelivr may lag a few minutes after publish — retry, don't republish. A failed publish after the tarball upload cannot be retried with the same version.
 - **Walkthrough:** none
 
-### Step 3 — Confirm against vorgio.app in test mode and update the README — ⬜ todo
+### Step 3 — Confirm against vorgio.app in test mode and update the README — ✅ done
 
 - **Goal:** one test-mode confirm through `examples/index.html` (`npm run dev`, baseUrl `https://vorgio.app`, intent minted with a test-mode token by the maintainer) ends in the success state; README drops "Both URLs resolve only once that version has been published to npm." (line 37).
 - **Files:** `README.md` — remove the now-false note.

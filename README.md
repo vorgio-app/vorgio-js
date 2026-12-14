@@ -34,8 +34,6 @@ or jsDelivr:
 <script src="https://cdn.jsdelivr.net/npm/@vorgio-app/vorgio-js@0.1.1/dist/vorgio.js"></script>
 ```
 
-Both URLs resolve only once that version has been published to npm.
-
 ## Quick start
 
 The shop's **server** first creates a checkout intent (server-to-server,
